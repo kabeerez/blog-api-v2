@@ -1,7 +1,14 @@
 import express from 'express'
+import env from './env.ts';
 
 const app = express()
 
+app.use()
 
-app.listen(process.env.pe environment variables in TypeScript, [Highlight start]define a Zod schema for process.env and export the parsed object[Highlight end] so your app crashes immediately at startup if anything is missing or invalid.
-Since all values in process.env start as)
+app.listen(env.PORT, (err)=>{
+    if(err){
+        console.log(err)
+        process.exit(1);
+    }
+    console.log("Server is listening on port", env.PORT)
+})
