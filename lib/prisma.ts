@@ -6,6 +6,6 @@ import env from "../src/env.ts";
 const connectionString = `${env.DATABASE_URL}`;
 
 const adapter = new PrismaPg({ connectionString });
-const prisma = new PrismaClient({ adapter });
+const db = new PrismaClient({ adapter });
 
-export default prisma;
+export default db;

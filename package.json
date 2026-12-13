@@ -4,7 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "postinstall": "typescync && npm i --ignore-scripts",
+    "dev":"tsx watch --env-file=.env src/index.ts",
+    "start":"tsc && node --env-file=.env dist/src/index.js"
   },
   "repository": {
     "type": "git",
@@ -19,8 +22,10 @@
   },
   "homepage": "https://github.com/kabeerez/blog-api-v2#readme",
   "dependencies": {
+    "bcrypt-ts": "^9.0.3",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
@@ -29,11 +34,14 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "~9.0.10",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "prisma": "^7.10.1",
+    "prisma-zod-generator": "^3.3.1",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "typesync": "^0.15.0"
   }
 }

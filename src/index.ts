@@ -1,11 +1,12 @@
 import express from 'express'
 import env from './env.ts';
-import { errorHandler } from './middleware/error.middleware.ts';
+import { errorHandler } from './middlewares/error.middleware.ts';
+import apiV1Router from './routes/index.route.ts';
 
 const app = express()
 
 app.use(express.json())
-app.use()
+app.use(apiV1Router)
 
 app.use(errorHandler);
 

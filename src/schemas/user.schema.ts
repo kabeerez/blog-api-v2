@@ -1,0 +1,23 @@
+import { z } from 'zod'
+
+export const userSchema = z.object({
+    email: z.email("Invalid email"),
+    name: z.string("Name is required"),
+    bio: z.string().optional(),
+    password: z.string().min(5, "Password must be atleast 5 characters")
+    // article: relation field omitted — use z.lazy() if needed
+})
+
+export const registerSchema = z.object({
+    body: userSchema
+});
+
+export type RegisterInput = z.infer<typeof registerSchema>;
+
+export const loginSchema = z.object({
+    body: userSchema.pick({
+        email: true, password: true
+    })
+})
+
+export type LoginInput = z.infer<typeof loginSchema>;
