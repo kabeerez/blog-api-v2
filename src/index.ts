@@ -6,7 +6,7 @@ import apiV1Router from './routes/index.route.ts';
 const app = express()
 
 app.use(express.json())
-app.use(apiV1Router)
+app.use('/api/v1',apiV1Router)
 
 app.use(errorHandler);
 

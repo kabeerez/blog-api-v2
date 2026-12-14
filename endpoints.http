@@ -4,7 +4,7 @@
 @PREFIX=api/v1
 @URL = {{BASEURL}}/{{PREFIX}}
 
-POST {{URL}}/register
+POST {{URL}}/user/register
 Content-Type: application/json
 
 {
@@ -13,10 +13,68 @@ Content-Type: application/json
 }
 
 ###
-POST {{URL}}/login
+POST {{URL}}/user/login
 Content-Type: application/json
 
 {
     "email":"d@gmail.com",
     "password":"test@123"
 }
+
+###
+POST {{URL}}/article/
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk3MjU2NjI5LCJleHAiOjE3OTcyNjAyMjl9.FbZyMPlVRVnBWIOJ9V_9f9Fn_zXZc6AAFOlbbb6GyD8
+
+{
+    "title":"kabir article",
+    "text":"This is my kabir article time"
+}
+
+###
+PUT {{URL}}/article/1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzk3MjQ4MTY0LCJleHAiOjE3OTcyNTE3NjR9.rT1beiEAtBXZWPlqQY9x51Ivo9T2OUqGf_kynrKo2B8
+
+{
+    "text":"1st article updated"
+}
+
+###
+DELETE {{URL}}/article/3
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzk3MjQ4MTY0LCJleHAiOjE3OTcyNTE3NjR9.rT1beiEAtBXZWPlqQY9x51Ivo9T2OUqGf_kynrKo2B8
+
+###
+PUT {{URL}}/article/
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzk3MjQ4MTY0LCJleHAiOjE3OTcyNTE3NjR9.rT1beiEAtBXZWPlqQY9x51Ivo9T2OUqGf_kynrKo2B8
+
+[
+{
+    "id":1,
+    "text":"1st article updated afgdasdsdas"
+},
+{
+    "id":2,
+    "text":"2nd article updated"
+}
+]
+
+###
+DELETE {{URL}}/article/
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzk3MjQ4MTY0LCJleHAiOjE3OTcyNTE3NjR9.rT1beiEAtBXZWPlqQY9x51Ivo9T2OUqGf_kynrKo2B8
+
+[
+1,4
+]
+
+###
+GET {{URL}}/article/6
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzk3MjQ4MTY0LCJleHAiOjE3OTcyNTE3NjR9.rT1beiEAtBXZWPlqQY9x51Ivo9T2OUqGf_kynrKo2B8
+
+###
+GET {{URL}}/article/?page=1&limit=10&search=32
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk3MjU2NjI5LCJleHAiOjE3OTcyNjAyMjl9.FbZyMPlVRVnBWIOJ9V_9f9Fn_zXZc6AAFOlbbb6GyD8
+
+
