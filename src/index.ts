@@ -6,7 +6,13 @@ import redisClient from '../config/redis.ts';
 
 const app = express()
 
+app.get('/health', (req, res) => {
+    res.status(200).json({ success: true, message: "working" })
+})
+
 app.use(express.json())
+
+
 app.use('/api/v1', apiV1Router)
 
 app.use(errorHandler);

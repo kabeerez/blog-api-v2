@@ -4,6 +4,9 @@
 @PREFIX=api/v1
 @URL = {{BASEURL}}/{{PREFIX}}
 
+GET {{BASEURL}}/health
+
+###
 POST {{URL}}/user/register
 Content-Type: application/json
 
