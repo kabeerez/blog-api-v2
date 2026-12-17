@@ -12,8 +12,8 @@ app.use('/api/v1', apiV1Router)
 app.use(errorHandler);
 
 
-await redisClient.connect();
-console.log('Connected to Redis');
+// await redisClient.connect();
+// console.log('Connected to Redis');
 app.listen(env.PORT, (err) => {
     if (err) {
         console.log(err)
