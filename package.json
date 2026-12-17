@@ -6,8 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "postinstall": "typescync && npm i --ignore-scripts",
-    "dev":"tsx watch --env-file=.env src/index.ts",
-    "start":"tsc && node --env-file=.env dist/src/index.js"
+    "dev": "tsx watch --env-file=.env src/index.ts",
+    "start": "tsc && node --env-file=.env dist/src/index.js"
   },
   "repository": {
     "type": "git",
@@ -28,6 +28,7 @@
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
     "pg": "^8.23.1",
+    "redis": "^6.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

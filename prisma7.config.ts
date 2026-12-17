@@ -3,7 +3,7 @@
 
 import "dotenv/config"
 import { defineConfig } from "prisma/config";
-import env from "./src/env.ts";
+import env from "./config/env.ts";
 
 export default defineConfig({
   schema: "prisma/schema.prisma",

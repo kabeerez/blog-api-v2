@@ -3,7 +3,7 @@ import type { Request, RequestHandler, Response } from "express";
 import db from "../../lib/prisma.ts";
 import type { LoginInput, RegisterInput } from "../schemas/user.schema.ts";
 import { signJwt } from "../utils/jwt.utils.ts";
-import env from "../env.ts";
+import env from "../../config/env.ts";
 
 export const register = async (req: Request<{}, {}, RegisterInput['body']>, res: Response) => {
     const { email, name, bio, password } = req.body;

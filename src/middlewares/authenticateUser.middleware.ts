@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import { verifyToken } from "../utils/jwt.utils.ts";
-import env from "../env.ts";
+import env from "../../config/env.ts";
 
 export const authenticate: RequestHandler = async (req, res, next) => {
     const authHeader = req.get("authorization")
@@ -11,10 +11,10 @@ export const authenticate: RequestHandler = async (req, res, next) => {
     const token = authHeader.split(' ')[1]
     if (!token)
         return res.status(400).json({ success: false, message: "Unauthorized" })
-    
+
     const decoded = verifyToken(token, env.JWT_SECRET || 'secret')
 
-    if(!decoded) 
+    if (!decoded)
         return res.status(400).json({ success: false, message: "Unauthorized" })
     res.locals.userId = decoded.id
 

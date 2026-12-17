@@ -1,15 +1,19 @@
 import express from 'express'
-import env from './env.ts';
+import env from '../config/env.ts';
 import { errorHandler } from './middlewares/error.middleware.ts';
 import apiV1Router from './routes/index.route.ts';
+import redisClient from '../config/redis.ts';
 
 const app = express()
 
 app.use(express.json())
-app.use('/api/v1',apiV1Router)
+app.use('/api/v1', apiV1Router)
 
 app.use(errorHandler);
 
+
+await redisClient.connect();
+console.log('Connected to Redis');
 app.listen(env.PORT, (err) => {
     if (err) {
         console.log(err)
