@@ -7,7 +7,7 @@
 GET {{BASEURL}}/health
 
 ###
-POST {{URL}}/user/register
+POST http://54.153.151.42/api/v1/user/register
 Content-Type: application/json
 
 {
