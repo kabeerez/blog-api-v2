@@ -1,0 +1,38 @@
+name: deploy blog backend
+
+# triggers, when should this run?
+on:
+  push:
+    branches:
+      - main
+
+# jobs: what tasks to execute?
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code onto runner
+        uses: actions/checkout@v4
+
+      - name: Setup nodejs onto the runner
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Deploy to server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            set -e
+            cd /var/www/blog-api-v2
+            git pull origin main
+            npx prisma migrate deploy 
+            npx prisma generate
+            pm2 reload blog-api
