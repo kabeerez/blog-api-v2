@@ -10,10 +10,30 @@ export const articleCreateSchema = z.object({
 })
 export type ArticleCreateInput = z.infer<typeof articleCreateSchema>
 
+const deleteMediaIdsSchema = z.preprocess((val) => {
+    if (val === undefined || val === null || val === '') return undefined;
+    if (typeof val === 'string') {
+        const trimmed = val.trim();
+        if (trimmed.startsWith('[')) {
+            try {
+                return JSON.parse(trimmed);
+            } catch {
+                return val;
+            }
+        }
+        return [trimmed];
+    }
+    return val;
+}, z.array(z.coerce.number().int().positive()).optional());
+
 export const articleUpdateSchema = z.object({
-    body: articleSchema,
+    body: z.object({
+        title: z.string().trim().min(1, 'Article title is required').optional(),
+        text: z.string().trim().min(1, 'Article text is required').optional(),
+        deleteMediaIds: deleteMediaIdsSchema,
+    }),
     params: z.object({
-        id: z.string(),
+        id: z.string().regex(/^\d+$/, 'Invalid article id'),
     })
 })
 

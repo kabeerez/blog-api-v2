@@ -7,7 +7,7 @@
 GET {{BASEURL}}/health
 
 ###
-POST http://54.153.151.42/api/v1/user/register
+POST {{URL}}/user/register
 Content-Type: application/json
 
 {
@@ -73,8 +73,8 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxN
 ]
 
 ###
-GET {{URL}}/article/6
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzk3MjQ4MTY0LCJleHAiOjE3OTcyNTE3NjR9.rT1beiEAtBXZWPlqQY9x51Ivo9T2OUqGf_kynrKo2B8
+GET {{URL}}/article/4
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk3NzYzMjQ1LCJleHAiOjE3OTc3NjY4NDV9.Uf-LjMIx-MaTS4R2O5Ddv1NXnLkcCwYtAY_Z0xGPjuY
 
 ###
 GET {{URL}}/article/?page=1&limit=10&search=32
