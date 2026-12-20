@@ -30,6 +30,7 @@ jobs:
             set -e
             cd /var/www/blog-api-v2
             git pull origin main
+            npm i
             npx prisma migrate deploy 
             npx prisma generate
             pm2 reload blog-api
