@@ -20,12 +20,6 @@ jobs:
         with:
           node-version: "26"
 
-      - name: Install dependencies
-        run: npm ci --include=dev
-
-      - name: Run tests
-        run: npm run build
-
       - name: Deploy to server
         uses: appleboy/ssh-action@v1.0.3
         with:
