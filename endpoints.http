@@ -1,8 +1,13 @@
 @PORT=5500
 @BASEURL = http://localhost:{{PORT}}
 
+@LIVEURL = https://kabirkakdiya.dpdns.org
+
+
 @PREFIX=api/v1
 @URL = {{BASEURL}}/{{PREFIX}}
+
+@PRODURL = {{LIVEURL}}/{{PREFIX}}
 
 GET {{BASEURL}}/health
 
@@ -12,7 +17,7 @@ Content-Type: application/json
 
 {
     "name":"devam",
-    "email":"d@gmail.com", "password":"test@123"
+    "email":"devam@gmail.com", "password":"test@123"
 }
 
 ###

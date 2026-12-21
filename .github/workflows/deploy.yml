@@ -20,6 +20,9 @@ jobs:
         with:
           node-version: "26"
 
+      - name: Run tests
+        run: npm run build
+
       - name: Deploy to server
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -30,7 +33,5 @@ jobs:
             set -e
             cd /var/www/blog-api-v2
             git pull origin main
-            npm i
             npx prisma migrate deploy 
-            npx prisma generate
-            pm2 reload blog-api
+            sudo docker compose up -d --build

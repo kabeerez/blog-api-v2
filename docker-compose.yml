@@ -1,0 +1,13 @@
+services:
+  blog-api-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    env_file: .env
+
+    environment:
+      - NODE_ENV=production
+
+    ports:
+      - 127.0.0.1:${PORT:-8080}:${PORT:-8080}/tcp
