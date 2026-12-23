@@ -3,7 +3,7 @@ import type { Request, RequestHandler, Response } from "express";
 import env from "../../config/env.ts";
 import db from "../../lib/prisma.ts";
 import type { LoginInput, RegisterInput } from "../schemas/user.schema.ts";
-import { setNewRefreshToken, updateRefreshToken } from "../utils/helpers.ts";
+import { revokeRefreshToken, setNewRefreshToken, updateRefreshToken } from "../utils/helpers.ts";
 import { signJwt } from "../utils/token.utils.ts";
 
 export const register = async (req: Request<{}, {}, RegisterInput['body']>, res: Response) => {
@@ -66,4 +66,15 @@ export const refresh: RequestHandler = async (req, res) => {
     }
 
     await updateRefreshToken(res, refreshToken)
+}
+
+
+export const logout: RequestHandler = async (req, res) => {
+    const refreshToken = req.cookies['refresh-token']
+    if (!refreshToken) {
+        return res.status(401).json({
+            message: "Refresh token missing",
+        });
+    }
+    revokeRefreshToken(res, refreshToken)
 }

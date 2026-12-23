@@ -50,7 +50,7 @@ export const updateRefreshToken = async (res: Response, refreshToken: string) =>
         return res.status(401).json({
             success: false, message: "Refresh token already used or is invalid" // because if two concurrent requests come one would be able to update the db record for session but the other one will wait due to db lock, when the lock frees up it will not be able to match and update the record as the refreshToken hash was just updated by previous request. So in that case we return invalid instead of returning new accessToken and rotating the current refresh token
         })
-    
+
     const accessToken = signJwt({ id: session.userId }, env.JWT_SECRET!)
 
     return res.cookie('refresh-token', newRefreshToken, {
@@ -60,5 +60,30 @@ export const updateRefreshToken = async (res: Response, refreshToken: string) =>
         maxAge: SEVEN_DAYS,
     }).status(200).json({
         success: true, accessToken,
+    })
+}
+
+export const revokeRefreshToken = async (res: Response, refreshToken: string) => {
+    const tokenHash = hashRefreshToken(refreshToken)
+    const session = await db.refreshSession.findUnique({
+        where: { tokenHash }
+    })
+
+    if (!session || session.revokedAt || session.expiresAt <= new Date()) {
+        return res.status(401).json({
+            message: "Invalid or expired refresh token",
+        });
+    }
+    await db.refreshSession.updateMany({
+        where: {
+            id: session.id,
+            tokenHash, revokedAt: null, expiresAt: { gt: new Date() }
+        },
+        data: {
+            revokedAt: new Date()
+        }
+    })
+    return res.clearCookie('refresh-token').status(200).json({
+        success: true, message: "Revoked"
     })
 }

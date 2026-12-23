@@ -21,7 +21,7 @@ Content-Type: application/json
 }
 
 ###
-POST {{URL}}/user/login
+POST {{URL}}/auth/login
 Content-Type: application/json
 
 {
@@ -32,7 +32,7 @@ Content-Type: application/json
 ###
 POST {{URL}}/article/
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk4MDIzNTI1LCJleHAiOjE3OTgwMjQ0MjV9.1y2ncN_Aq5KwgUi1kcTB0ziiGvCOUf6f2hEg-uG9D3M
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk4MDI1NjE3LCJleHAiOjE3OTgwMjY1MTd9.F3Q8RYbp0kdkaiIOUIYX9SywtCXovJAKIiXqiOLIvLU
 
 {
     "title":"newest article2 21",
@@ -86,4 +86,7 @@ GET {{URL}}/article/?page=1&limit=10&search=32
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk3MjU2NjI5LCJleHAiOjE3OTcyNjAyMjl9.FbZyMPlVRVnBWIOJ9V_9f9Fn_zXZc6AAFOlbbb6GyD8
 
 ###
-GET {{URL}}/user/refresh
+GET {{URL}}/auth/refresh
+
+###
+GET {{URL}}/auth/logout
