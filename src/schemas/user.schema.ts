@@ -21,3 +21,12 @@ export const loginSchema = z.object({
 })
 
 export type LoginInput = z.infer<typeof loginSchema>;
+
+export const changePasswordSchema = z.object({
+    body: z.object({
+        oldPassword: z.string().min(5, "Password must be atleast 5 characters"),
+        newPassword: z.string().min(5, "New password must be atleast 5 characters")
+    })
+})
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

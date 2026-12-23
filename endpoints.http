@@ -12,12 +12,12 @@
 GET {{BASEURL}}/health
 
 ###
-POST {{URL}}/user/register
+POST {{URL}}/auth/register
 Content-Type: application/json
 
 {
-    "name":"devam",
-    "email":"devam@gmail.com", "password":"test@123"
+    "name":"kabir2",
+    "email":"kabir2@gmail.com", "password":"test@123"
 }
 
 ###
@@ -25,8 +25,8 @@ POST {{URL}}/auth/login
 Content-Type: application/json
 
 {
-    "email":"devam@gmail.com",
-    "password":"test@123"
+    "email":"kabir2@gmail.com",
+    "password":"test@1234"
 }
 
 ###
@@ -90,3 +90,13 @@ GET {{URL}}/auth/refresh
 
 ###
 GET {{URL}}/auth/logout
+
+###
+POST {{URL}}/user/change-password
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzk4MDM3MTIzLCJleHAiOjE3OTgwMzgwMjN9.KTCKyKhSdgmmPWCD9qn-67piyfmzHPGv3Rq7dGHer-s
+Content-Type: application/json
+
+{
+    "oldPassword":"test@123",
+    "newPassword":"test@1234"
+}
