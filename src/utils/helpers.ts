@@ -1,7 +1,7 @@
 import { type Response } from "express";
 import env from "../../config/env.ts";
 import db from "../../lib/prisma.ts";
-import { SEVEN_DAYS } from "./constants.ts";
+import { SEVEN_DAYS, type ApiResponse } from "./constants.ts";
 import { generateRefreshToken, hashRefreshToken, signJwt } from "./token.utils.ts";
 
 export const setNewRefreshToken = async (res: Response, userId: number) => {
@@ -86,4 +86,11 @@ export const revokeRefreshToken = async (res: Response, refreshToken: string) =>
     return res.clearCookie('refresh-token').status(200).json({
         success: true, message: "Revoked"
     })
+}
+
+
+export const sendSuccess = <T>(res: Response, data: T, message = 'success', statusCode = 200) => {
+    return res.status(statusCode).json({
+        success: true, message, data
+    } satisfies ApiResponse<T>);
 }

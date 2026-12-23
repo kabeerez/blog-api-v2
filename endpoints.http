@@ -93,10 +93,10 @@ GET {{URL}}/auth/logout
 
 ###
 POST {{URL}}/user/change-password
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzk4MDM3MTIzLCJleHAiOjE3OTgwMzgwMjN9.KTCKyKhSdgmmPWCD9qn-67piyfmzHPGv3Rq7dGHer-s
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzk4MDM3ODMxLCJleHAiOjE3OTgwMzg3MzF9.t-r-NIVGn90OkQo9KeDZBMLCTXNt3CCKJ3bP3DnsFhY
 Content-Type: application/json
 
 {
-    "oldPassword":"test@123",
-    "newPassword":"test@1234"
+    "oldPassword":"test@123456",
+    "newPassword":"test@123"
 }
