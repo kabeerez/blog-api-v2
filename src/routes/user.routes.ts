@@ -1,14 +1,11 @@
 import { Router } from "express";
-import type { Router as ExpressRouter } from "express";
-import { login, register } from "../controllers/auth.controller.ts";
-import { loginSchema, registerSchema } from "../schemas/user.schema.ts";
+import { login, refresh, register } from "../controllers/auth.controller.ts";
 import validate from "../middlewares/validateResource.ts";
+import { loginSchema, registerSchema } from "../schemas/user.schema.ts";
 
 
 const userRouter = Router();
 
-userRouter.post('/register', validate(registerSchema), register)
-userRouter.post('/login', validate(loginSchema), login)
 
 
 export default userRouter

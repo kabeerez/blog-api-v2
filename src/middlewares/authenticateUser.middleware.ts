@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { verifyToken } from "../utils/jwt.utils.ts";
+import { verifyToken } from "../utils/token.utils.ts";
 import env from "../../config/env.ts";
 
 export const authenticate: RequestHandler = async (req, res, next) => {

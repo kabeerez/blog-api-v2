@@ -3,8 +3,11 @@ import env from '../config/env.ts';
 import { errorHandler } from './middlewares/error.middleware.ts';
 import apiV1Router from './routes/index.route.ts';
 import redisClient from '../config/redis.ts';
+import cookieParser from 'cookie-parser';
 
 const app = express()
+
+app.use(cookieParser())
 
 app.get('/', (req, res) => {
     return res.json({ success: true, message: "Ok" })

@@ -13,14 +13,15 @@ datasource db {
 }
 
 model User {
-  id           Int       @id @default(autoincrement())
-  email        String    @unique
-  name         String
-  bio          String?
-  passwordHash String
-  article      Article[]
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id              Int              @id @default(autoincrement())
+  email           String           @unique
+  name            String
+  bio             String?
+  passwordHash    String
+  article         Article[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  refreshSessions RefreshSession[]
 }
 
 model Article {
@@ -42,4 +43,13 @@ model Media {
   articleId Int
   article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
+}
+
+model RefreshSession {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id])
+  tokenHash String @unique
+  expiresAt DateTime
+  revokedAt DateTime?
 }
