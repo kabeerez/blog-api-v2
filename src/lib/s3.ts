@@ -7,7 +7,7 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
-import env from "../config/env.ts";
+import env from "../../config/env.ts";
 
 function getS3Config() {
     if (!env.AWS_REGION || !env.S3_BUCKET_NAME) {

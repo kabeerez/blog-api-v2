@@ -1,6 +1,6 @@
 import { type Response } from "express";
 import env from "../../config/env.ts";
-import db from "../../lib/prisma.ts";
+import db from "../lib/prisma.ts";
 import { SEVEN_DAYS, type ApiResponse } from "./constants.ts";
 import { generateRefreshToken, hashRefreshToken, signJwt } from "./token.utils.ts";
 
@@ -89,8 +89,8 @@ export const revokeRefreshToken = async (res: Response, refreshToken: string) =>
 }
 
 
-export const sendSuccess = <T>(res: Response, data: T, message = 'success', statusCode = 200) => {
+export const sendSuccess = <T>(res: Response<ApiResponse<T>>, data: T, message = 'success', statusCode = 200) => {
     return res.status(statusCode).json({
         success: true, message, data
-    } satisfies ApiResponse<T>);
+    });
 }

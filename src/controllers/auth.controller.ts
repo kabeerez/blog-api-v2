@@ -1,7 +1,7 @@
 import { compare, hash } from "bcrypt-ts";
 import type { Request, RequestHandler, Response } from "express";
 import env from "../../config/env.ts";
-import db from "../../lib/prisma.ts";
+import db from "../lib/prisma.ts";
 import type { LoginInput, RegisterInput } from "../schemas/user.schema.ts";
 import { revokeRefreshToken, setNewRefreshToken, updateRefreshToken } from "../utils/helpers.ts";
 import { signJwt } from "../utils/token.utils.ts";
