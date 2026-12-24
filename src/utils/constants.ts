@@ -5,3 +5,5 @@ export interface ApiResponse<T> {
     message: string;
     data: T;
 }
+
+export const FIFTEEN_MINUTES = 1000 * 60 * 15;

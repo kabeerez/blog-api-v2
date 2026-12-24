@@ -30,3 +30,12 @@ export const changePasswordSchema = z.object({
 })
 
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+export const resetPasswordSchema = z.object({
+    body: z.object({
+        token: z.string().min(32, "Invalid token"),
+        newPassword: z.string().min(5, "New password must be atleast 5 characters")
+    })
+})
+
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>

@@ -93,10 +93,24 @@ GET {{URL}}/auth/logout
 
 ###
 POST {{URL}}/user/change-password
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzk4MDM3ODMxLCJleHAiOjE3OTgwMzg3MzF9.t-r-NIVGn90OkQo9KeDZBMLCTXNt3CCKJ3bP3DnsFhY
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzk4MDk1NjExLCJleHAiOjE3OTgwOTY1MTF9.VW6IP_XexpswANHrYzoaPyQvo5Qr-rZkk8gtf4U9mXg
 Content-Type: application/json
 
 {
-    "oldPassword":"test@123456",
+    "oldPassword":"test@12345",
+    "newPassword":"test@123"
+}
+
+###
+GET {{URL}}/auth/password
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzk4MDk5OTI2LCJleHAiOjE3OTgxMDA4MjZ9.ufD-0t1LXPjBfGjX2fXvQCHr3hrMJIims5qy26o3LS0
+
+###
+POST {{URL}}/auth/password
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzk4MDk5OTI2LCJleHAiOjE3OTgxMDA4MjZ9.ufD-0t1LXPjBfGjX2fXvQCHr3hrMJIims5qy26o3LS0
+Content-Type: application/json
+
+{
+    "token":"rodVW8mW826actvXmR1fMovQh1INRjEmyf3oV9InHzI",
     "newPassword":"test@123"
 }
