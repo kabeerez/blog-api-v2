@@ -10,7 +10,7 @@ export const setNewRefreshToken = async (res: Response, userId: number) => {
     const refreshExpiresAt = new Date(Date.now() + SEVEN_DAYS)
     await db.refreshSession.create({
         data: {
-            userId, tokenHash: hashRefreshToken(refreshToken), expiresAt: refreshExpiresAt
+            userId: userId, tokenHash: hashRefreshToken(refreshToken), expiresAt: refreshExpiresAt
         },
     })
 
