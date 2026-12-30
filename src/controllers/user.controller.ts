@@ -1,8 +1,7 @@
 import { compare, hash } from "bcrypt-ts";
 import type { RequestHandler } from "express";
 import db from "../lib/db.ts";
-import findUserById from "../queries/users/find_by_id.sql";
-import updateUserPassword from "../queries/users/update_password.sql";
+import { findUserById, updateUserPassword } from "../queries.ts";
 import type { ChangePasswordInput } from "../schemas/user.schema.ts";
 import AppError from "../utils/AppError.ts";
 import { sendSuccess } from "../utils/helpers.ts";

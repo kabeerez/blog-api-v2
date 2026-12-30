@@ -16,8 +16,8 @@ POST {{URL}}/auth/register
 Content-Type: application/json
 
 {
-    "name":"kabir2",
-    "email":"kabir2@gmail.com", "password":"test@123"
+    "name":"kabir3",
+    "email":"kabir3@gmail.com", "password":"test@123"
 }
 
 ###

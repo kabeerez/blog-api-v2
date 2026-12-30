@@ -2,13 +2,15 @@ import { compare, hash } from "bcrypt-ts";
 import type { Request, RequestHandler, Response } from "express";
 import env from "../../config/env.ts";
 import db, { withTransaction } from "../lib/db.ts";
-import createPasswordReset from "../queries/auth/create_password_reset.sql";
-import findActivePasswordReset from "../queries/auth/find_active_password_reset.sql";
-import markPasswordResetUsed from "../queries/auth/mark_password_reset_used.sql";
-import createUser from "../queries/users/create.sql";
-import findUserByEmail from "../queries/users/find_by_email.sql";
-import findUserById from "../queries/users/find_by_id.sql";
-import updateUserPassword from "../queries/users/update_password.sql";
+import {
+    createPasswordReset,
+    createUser,
+    findActivePasswordReset,
+    findUserByEmail,
+    findUserById,
+    markPasswordResetUsed,
+    updateUserPassword,
+} from "../queries.ts";
 import type { LoginInput, RegisterInput, ResetPasswordInput } from "../schemas/user.schema.ts";
 import { revokeRefreshToken, sendSuccess, setNewRefreshToken, toUtcTimestamp, updateRefreshToken } from "../utils/helpers.ts";
 import { generateRefreshToken, hashRefreshToken, signJwt } from "../utils/token.utils.ts";

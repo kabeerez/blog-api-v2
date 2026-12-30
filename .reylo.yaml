@@ -2,3 +2,6 @@
 # Uncomment to override or set env files explicitly:
 # env: [.env.local, .env]
 # direct_url: ${DATABASE_URL}
+
+generators:
+  queries: [reylo, generate:typescript, src/queries, --out, src/queries.ts]

@@ -1,10 +1,12 @@
 import { type Response } from "express";
 import env from "../../config/env.ts";
 import db from "../lib/db.ts";
-import createRefreshSession from "../queries/auth/create_refresh_session.sql";
-import findRefreshSessionByHash from "../queries/auth/find_refresh_session_by_hash.sql";
-import revokeRefreshSession from "../queries/auth/revoke_refresh_session.sql";
-import rotateRefreshSession from "../queries/auth/rotate_refresh_session.sql";
+import {
+    createRefreshSession,
+    findRefreshSessionByHash,
+    revokeRefreshSession,
+    rotateRefreshSession,
+} from "../queries.ts";
 import { SEVEN_DAYS, type ApiResponse } from "./constants.ts";
 import { generateRefreshToken, hashRefreshToken, signJwt } from "./token.utils.ts";
 

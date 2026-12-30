@@ -41,11 +41,6 @@
     
     "rewriteRelativeImportExtensions": true,
   },
-  "contentMappers": [
-    {
-      "package": "reylo"
-    }
-  ],
   "exclude": [
     "node_modules",
     "dist",

@@ -6,12 +6,13 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit --runExternalCode",
-    "dev": "node --watch --env-file-if-exists=.env --import reylo/register src/index.ts",
-    "build": "tsc --runExternalCode && node -e \"import('node:fs').then(fs => fs.cpSync('src/queries', 'dist/src/queries', { recursive: true }))\"",
+    "typecheck": "tsc --noEmit",
+    "generate": "reylo generate",
+    "dev": "node --watch --env-file-if-exists=.env src/index.ts",
+    "build": "tsc",
     "prestart": "npm run build",
     "setup": "reylo migrate deploy",
-    "start": "node --env-file-if-exists=.env --import reylo/register dist/src/index.js"
+    "start": "node --env-file-if-exists=.env dist/src/index.js"
   },
   "repository": {
     "type": "git",

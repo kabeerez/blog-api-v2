@@ -1,8 +1,8 @@
 import type { RequestHandler } from "express";
-import type { Row as UserRow } from "../queries/users/find_by_id.sql";
+import type { findUserById } from "../queries.ts";
 import AppError from "../utils/AppError.ts";
 
-export type Role = UserRow["role"];
+export type Role = findUserById.Row["role"];
 
 const authorizeRoles = (...allowedRoles: Role[]): RequestHandler => {
     const roles = new Set(allowedRoles);

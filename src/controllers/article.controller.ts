@@ -2,16 +2,18 @@ import type { Request, RequestHandler } from "express";
 import fs from "node:fs";
 import db, { withTransaction } from "../lib/db.ts";
 import { deleteFromS3, getMediaUrl, uploadToS3 } from "../lib/s3.ts";
-import createArticleQuery from "../queries/articles/create.sql";
-import deleteArticleById from "../queries/articles/delete_by_id.sql";
-import deleteArticlesMany from "../queries/articles/delete_many.sql";
-import deleteMediaByIds from "../queries/articles/delete_media_by_ids.sql";
-import findArticleByIdAndAuthor, { type Row as ArticleRow } from "../queries/articles/find_by_id_and_author.sql";
-import findArticlesMany from "../queries/articles/find_many.sql";
-import findMediaKeysByArticles from "../queries/articles/find_media_keys_by_articles.sql";
-import insertMedia from "../queries/articles/insert_media.sql";
-import updateArticleQuery from "../queries/articles/update.sql";
-import updateArticleText from "../queries/articles/update_text.sql";
+import {
+    createArticle as createArticleQuery,
+    deleteArticleById,
+    deleteArticlesMany,
+    deleteMediaByIds,
+    findArticleByIdAndAuthor,
+    findArticlesMany,
+    findMediaKeysByArticles,
+    insertMedia,
+    updateArticle as updateArticleQuery,
+    updateArticleText,
+} from "../queries.ts";
 import type { ArticleCreateInput, ArticlesUpdatedInput, ArticlesUpdateWithBodySchema, ArticleUpdateInput, PaginationInput } from "../schemas/article.schema.ts";
 
 type UploadedMediaItem = {
@@ -20,7 +22,7 @@ type UploadedMediaItem = {
     size: number;
 };
 
-type ArticleWithMedia = ArticleRow;
+type ArticleWithMedia = findArticleByIdAndAuthor.Row;
 
 function getUploadedFiles(req: Request): Express.Multer.File[] {
     return Array.isArray(req.files) ? req.files : [];
@@ -236,12 +238,12 @@ export const updateArticles: RequestHandler<{}, {}, ArticlesUpdateWithBodySchema
     const { userId } = res.locals;
     for (const article of articles) {
         await updateArticleText.run(db, {
+            text: article.text,
             authorId: userId,
             id: article.id,
-            text: article.text,
+
         });
     }
-
     return res.status(200).json({ message: 'Done' });
 };
 
