@@ -40,5 +40,11 @@
     "skipLibCheck": true,
     
     "rewriteRelativeImportExtensions": true,
-  }
+  },
+  "exclude": [
+    "node_modules",
+    "dist",
+    "tests",
+    "vitest.config.ts"
+  ]
 }

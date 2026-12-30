@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { forgotPassword, login, logout, refresh, register, resetPassword } from "../controllers/auth.controller.ts";
+import { authenticate } from "../middlewares/authenticateUser.middleware.ts";
 import validate from "../middlewares/validateResource.ts";
 import { loginSchema, registerSchema, resetPasswordSchema } from "../schemas/user.schema.ts";
-import { authenticate } from "../middlewares/authenticateUser.middleware.ts";
 
 const authRouter = Router();
 

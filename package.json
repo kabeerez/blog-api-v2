@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "dev": "tsx watch --env-file=.env src/index.ts",
     "build": "tsc",
     "prestart": "npm run build",
@@ -28,6 +29,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1194.0",
     "bcrypt-ts": "^9.0.3",
     "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
@@ -40,15 +42,19 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "~9.0.10",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
     "prisma": "^7.10.1",
     "prisma-zod-generator": "^3.3.1",
+    "supertest": "^7.3.2",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
-    "typesync": "^0.15.0"
+    "typesync": "^0.15.0",
+    "vitest": "^5.1.2"
   }
 }
