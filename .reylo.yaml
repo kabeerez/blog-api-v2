@@ -1,0 +1,4 @@
+# Reylo reads .env.local and .env by default and uses DATABASE_URL.
+# Uncomment to override or set env files explicitly:
+# env: [.env.local, .env]
+# direct_url: ${DATABASE_URL}

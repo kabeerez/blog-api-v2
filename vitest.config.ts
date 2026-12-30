@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
+import reylo from 'reylo/vite';
 
 export default defineConfig({
+    plugins: [reylo()],
     test: {
         environment: 'node',
         include: ['tests/**/*.test.ts'],

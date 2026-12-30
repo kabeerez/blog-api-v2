@@ -5,19 +5,19 @@ import { describe, expect, it, vi } from 'vitest';
 import app from '../src/app.ts';
 import { generateRefreshToken, hashRefreshToken } from '../src/utils/token.utils.ts';
 import { createAuthHeader, extractRefreshToken, TEST_JWT_SECRET } from './helpers/auth.ts';
-import { mockDb } from './helpers/mocks.ts';
+import { mockDb, mockQueries, mockTx, mockWithTransaction } from './helpers/mocks.ts';
 
 describe('Auth API (/api/v1/auth)', () => {
     describe('POST /api/v1/auth/register', () => {
         it('registers a user and returns 201 with user fields, accessToken, and refresh-token cookie', async () => {
-            mockDb.user.findUnique.mockResolvedValue(null);
-            mockDb.user.create.mockResolvedValue({
+            mockQueries.findUserByEmail.run.mockResolvedValue(null);
+            mockQueries.createUser.run.mockResolvedValue({
                 id: 1,
                 email: 'alice@example.com',
                 name: 'Alice',
                 bio: 'Writer',
             });
-            mockDb.refreshSession.create.mockResolvedValue({ id: 10 });
+            mockQueries.createRefreshSession.run.mockResolvedValue({ id: 10 });
 
             const res = await request(app)
                 .post('/api/v1/auth/register')
@@ -48,36 +48,26 @@ describe('Auth API (/api/v1/auth)', () => {
             expect(cookieStr).toContain('HttpOnly');
             expect(cookieStr).toContain('SameSite=Lax');
 
-            expect(mockDb.user.create).toHaveBeenCalledWith({
-                data: {
-                    email: 'alice@example.com',
-                    name: 'Alice',
-                    bio: 'Writer',
-                    passwordHash: expect.any(String),
-                },
-                select: {
-                    email: true,
-                    name: true,
-                    bio: true,
-                    id: true,
-                },
+            expect(mockQueries.createUser.run).toHaveBeenCalledWith(mockDb, {
+                email: 'alice@example.com',
+                name: 'Alice',
+                bio: 'Writer',
+                passwordHash: expect.any(String),
             });
-            const createArg = mockDb.user.create.mock.calls[0]?.[0];
-            expect(createArg.data.passwordHash).not.toBe('password123');
+            const createArg = mockQueries.createUser.run.mock.calls[0]?.[1];
+            expect(createArg.passwordHash).not.toBe('password123');
 
             const rawRefresh = extractRefreshToken(setCookie);
             expect(rawRefresh).toBeTruthy();
-            expect(mockDb.refreshSession.create).toHaveBeenCalledWith({
-                data: {
-                    userId: 1,
-                    tokenHash: hashRefreshToken(rawRefresh!),
-                    expiresAt: expect.any(Date),
-                },
+            expect(mockQueries.createRefreshSession.run).toHaveBeenCalledWith(mockDb, {
+                userId: 1,
+                tokenHash: hashRefreshToken(rawRefresh!),
+                expiresAt: expect.any(String),
             });
         });
 
         it('returns 409 when email already exists', async () => {
-            mockDb.user.findUnique.mockResolvedValue({ id: 1, email: 'alice@example.com' });
+            mockQueries.findUserByEmail.run.mockResolvedValue({ id: 1, email: 'alice@example.com' });
 
             const res = await request(app)
                 .post('/api/v1/auth/register')
@@ -92,7 +82,7 @@ describe('Auth API (/api/v1/auth)', () => {
                 success: false,
                 message: 'Invalid email or password',
             });
-            expect(mockDb.user.create).not.toHaveBeenCalled();
+            expect(mockQueries.createUser.run).not.toHaveBeenCalled();
         });
 
         it('returns 400 with flattened Zod error when input is invalid', async () => {
@@ -107,12 +97,12 @@ describe('Auth API (/api/v1/auth)', () => {
             expect(res.body).toHaveProperty('formErrors');
             expect(res.body).toHaveProperty('fieldErrors');
             expect(res.body.fieldErrors).toHaveProperty('body');
-            expect(mockDb.user.findUnique).not.toHaveBeenCalled();
+            expect(mockQueries.findUserByEmail.run).not.toHaveBeenCalled();
         });
 
         it('returns 500 when database throws an unexpected error', async () => {
             const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-            mockDb.user.findUnique.mockRejectedValue(new Error('DB down'));
+            mockQueries.findUserByEmail.run.mockRejectedValue(new Error('DB down'));
 
             const res = await request(app)
                 .post('/api/v1/auth/register')
@@ -134,14 +124,15 @@ describe('Auth API (/api/v1/auth)', () => {
     describe('POST /api/v1/auth/login', () => {
         it('logs in a valid user and returns 200 with safe user fields, accessToken, and cookie', async () => {
             const passwordHash = await hash('secret123', 4);
-            mockDb.user.findUnique.mockResolvedValue({
+            mockQueries.findUserByEmail.run.mockResolvedValue({
                 id: 7,
                 email: 'bob@example.com',
                 name: 'Bob',
                 bio: null,
+                role: 'USER',
                 passwordHash,
             });
-            mockDb.refreshSession.create.mockResolvedValue({ id: 20 });
+            mockQueries.createRefreshSession.run.mockResolvedValue({ id: 20 });
 
             const res = await request(app)
                 .post('/api/v1/auth/login')
@@ -163,7 +154,7 @@ describe('Auth API (/api/v1/auth)', () => {
         });
 
         it('returns 404 when user does not exist', async () => {
-            mockDb.user.findUnique.mockResolvedValue(null);
+            mockQueries.findUserByEmail.run.mockResolvedValue(null);
 
             const res = await request(app)
                 .post('/api/v1/auth/login')
@@ -180,11 +171,12 @@ describe('Auth API (/api/v1/auth)', () => {
 
         it('returns 400 when password is incorrect', async () => {
             const passwordHash = await hash('correct-password', 4);
-            mockDb.user.findUnique.mockResolvedValue({
+            mockQueries.findUserByEmail.run.mockResolvedValue({
                 id: 7,
                 email: 'bob@example.com',
                 name: 'Bob',
                 bio: null,
+                role: 'USER',
                 passwordHash,
             });
 
@@ -199,7 +191,7 @@ describe('Auth API (/api/v1/auth)', () => {
             expect(res.body).toEqual({
                 message: 'Invalid pass',
             });
-            expect(mockDb.refreshSession.create).not.toHaveBeenCalled();
+            expect(mockQueries.createRefreshSession.run).not.toHaveBeenCalled();
         });
 
         it('returns 400 with Zod errors on invalid login payload', async () => {
@@ -230,11 +222,11 @@ describe('Auth API (/api/v1/auth)', () => {
 
         it('returns 401 when refresh session is missing, revoked, or expired', async () => {
             const rawToken = generateRefreshToken();
-            mockDb.refreshSession.findUnique.mockResolvedValue({
+            mockQueries.findRefreshSessionByHash.run.mockResolvedValue({
                 id: 1,
                 userId: 1,
                 tokenHash: hashRefreshToken(rawToken),
-                expiresAt: new Date(Date.now() - 10_000),
+                expiresAt: new Date(Date.now() - 10_000).toISOString().replace('Z', ''),
                 revokedAt: null,
             });
 
@@ -251,14 +243,14 @@ describe('Auth API (/api/v1/auth)', () => {
 
         it('returns 401 when token rotation detects concurrent reuse', async () => {
             const rawToken = generateRefreshToken();
-            mockDb.refreshSession.findUnique.mockResolvedValue({
+            mockQueries.findRefreshSessionByHash.run.mockResolvedValue({
                 id: 1,
                 userId: 1,
                 tokenHash: hashRefreshToken(rawToken),
-                expiresAt: new Date(Date.now() + 60_000),
+                expiresAt: new Date(Date.now() + 60_000).toISOString().replace('Z', ''),
                 revokedAt: null,
             });
-            mockDb.refreshSession.updateMany.mockResolvedValue({ count: 0 });
+            mockQueries.rotateRefreshSession.run.mockResolvedValue({ count: 0 });
 
             const res = await request(app)
                 .get('/api/v1/auth/refresh')
@@ -274,14 +266,14 @@ describe('Auth API (/api/v1/auth)', () => {
 
         it('rotates refresh token and returns 200 with new accessToken', async () => {
             const rawToken = generateRefreshToken();
-            mockDb.refreshSession.findUnique.mockResolvedValue({
+            mockQueries.findRefreshSessionByHash.run.mockResolvedValue({
                 id: 5,
                 userId: 42,
                 tokenHash: hashRefreshToken(rawToken),
-                expiresAt: new Date(Date.now() + 60_000),
+                expiresAt: new Date(Date.now() + 60_000).toISOString().replace('Z', ''),
                 revokedAt: null,
             });
-            mockDb.refreshSession.updateMany.mockResolvedValue({ count: 1 });
+            mockQueries.rotateRefreshSession.run.mockResolvedValue({ count: 1 });
 
             const res = await request(app)
                 .get('/api/v1/auth/refresh')
@@ -317,14 +309,14 @@ describe('Auth API (/api/v1/auth)', () => {
 
         it('revokes refresh session, clears cookie, and returns 200', async () => {
             const rawToken = generateRefreshToken();
-            mockDb.refreshSession.findUnique.mockResolvedValue({
+            mockQueries.findRefreshSessionByHash.run.mockResolvedValue({
                 id: 8,
                 userId: 1,
                 tokenHash: hashRefreshToken(rawToken),
-                expiresAt: new Date(Date.now() + 60_000),
+                expiresAt: new Date(Date.now() + 60_000).toISOString().replace('Z', ''),
                 revokedAt: null,
             });
-            mockDb.refreshSession.updateMany.mockResolvedValue({ count: 1 });
+            mockQueries.revokeRefreshSession.run.mockResolvedValue({ id: 8 });
 
             const res = await request(app)
                 .get('/api/v1/auth/logout')
@@ -339,22 +331,15 @@ describe('Auth API (/api/v1/auth)', () => {
             const setCookie = res.headers['set-cookie'];
             const cookieStr = Array.isArray(setCookie) ? setCookie.join('; ') : String(setCookie ?? '');
             expect(cookieStr).toContain('refresh-token=;');
-            expect(mockDb.refreshSession.updateMany).toHaveBeenCalledWith({
-                where: {
-                    id: 8,
-                    tokenHash: hashRefreshToken(rawToken),
-                    revokedAt: null,
-                    expiresAt: { gt: expect.any(Date) },
-                },
-                data: {
-                    revokedAt: expect.any(Date),
-                },
+            expect(mockQueries.revokeRefreshSession.run).toHaveBeenCalledWith(mockDb, {
+                id: 8,
+                tokenHash: hashRefreshToken(rawToken),
             });
         });
 
         it('returns 401 when refresh session is invalid or expired', async () => {
             const rawToken = generateRefreshToken();
-            mockDb.refreshSession.findUnique.mockResolvedValue(null);
+            mockQueries.findRefreshSessionByHash.run.mockResolvedValue(null);
 
             const res = await request(app)
                 .get('/api/v1/auth/logout')
@@ -370,7 +355,7 @@ describe('Auth API (/api/v1/auth)', () => {
 
     describe('GET /api/v1/auth/password (forgotPassword)', () => {
         it('returns generic 200 success when user is not found', async () => {
-            mockDb.user.findUnique.mockResolvedValue(null);
+            mockQueries.findUserById.run.mockResolvedValue(null);
 
             const res = await request(app)
                 .get('/api/v1/auth/password')
@@ -382,13 +367,13 @@ describe('Auth API (/api/v1/auth)', () => {
                 message: 'Reset link sent to email',
                 data: null,
             });
-            expect(mockDb.passwordReset.create).not.toHaveBeenCalled();
+            expect(mockQueries.createPasswordReset.run).not.toHaveBeenCalled();
         });
 
         it('creates a hashed password reset token and returns 200 when user exists', async () => {
             const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-            mockDb.user.findUnique.mockResolvedValue({ id: 3, email: 'user@example.com' });
-            mockDb.passwordReset.create.mockResolvedValue({ id: 'uuid-1' });
+            mockQueries.findUserById.run.mockResolvedValue({ id: 3, email: 'user@example.com' });
+            mockQueries.createPasswordReset.run.mockResolvedValue({ id: 'uuid-1' });
 
             const res = await request(app)
                 .get('/api/v1/auth/password')
@@ -400,12 +385,10 @@ describe('Auth API (/api/v1/auth)', () => {
                 message: 'Reset link sent to email',
                 data: null,
             });
-            expect(mockDb.passwordReset.create).toHaveBeenCalledWith({
-                data: {
-                    userId: 3,
-                    tokenHash: expect.stringMatching(/^[a-f0-9]{64}$/),
-                    expiresAt: expect.any(Date),
-                },
+            expect(mockQueries.createPasswordReset.run).toHaveBeenCalledWith(mockDb, {
+                userId: 3,
+                tokenHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+                expiresAt: expect.any(String),
             });
             logSpy.mockRestore();
         });
@@ -429,7 +412,7 @@ describe('Auth API (/api/v1/auth)', () => {
         });
 
         it('returns 200 with invalid/expired message when reset token does not match', async () => {
-            mockDb.passwordReset.findUnique.mockResolvedValue(null);
+            mockQueries.findActivePasswordReset.run.mockResolvedValue(null);
 
             const res = await request(app)
                 .post('/api/v1/auth/password')
@@ -449,11 +432,11 @@ describe('Auth API (/api/v1/auth)', () => {
 
         it('returns 400 when new password matches the existing password', async () => {
             const existingHash = await hash('samepassword', 4);
-            mockDb.passwordReset.findUnique.mockResolvedValue({
+            mockQueries.findActivePasswordReset.run.mockResolvedValue({
                 id: 'uuid-1',
                 userId: 3,
                 tokenHash: hashRefreshToken(validToken),
-                user: { passwordHash: existingHash },
+                passwordHash: existingHash,
             });
 
             const res = await request(app)
@@ -469,19 +452,19 @@ describe('Auth API (/api/v1/auth)', () => {
                 success: false,
                 message: 'New password cannot be the same as the old one',
             });
-            expect(mockDb.$transaction).not.toHaveBeenCalled();
+            expect(mockWithTransaction).not.toHaveBeenCalled();
         });
 
         it('resets password inside a transaction and returns 200', async () => {
             const existingHash = await hash('oldpassword', 4);
-            mockDb.passwordReset.findUnique.mockResolvedValue({
+            mockQueries.findActivePasswordReset.run.mockResolvedValue({
                 id: 'uuid-1',
                 userId: 3,
                 tokenHash: hashRefreshToken(validToken),
-                user: { passwordHash: existingHash },
+                passwordHash: existingHash,
             });
-            mockDb.user.update.mockResolvedValue({ id: 3 });
-            mockDb.passwordReset.update.mockResolvedValue({ id: 'uuid-1' });
+            mockQueries.updateUserPassword.run.mockResolvedValue({ id: 3 });
+            mockQueries.markPasswordResetUsed.run.mockResolvedValue({ id: 'uuid-1' });
 
             const res = await request(app)
                 .post('/api/v1/auth/password')
@@ -497,17 +480,14 @@ describe('Auth API (/api/v1/auth)', () => {
                 message: 'Password reset successfully',
                 data: null,
             });
-            expect(mockDb.$transaction).toHaveBeenCalledTimes(1);
-            expect(mockDb.user.update).toHaveBeenCalledWith({
-                where: { id: 3 },
-                data: { passwordHash: expect.any(String) },
+            expect(mockWithTransaction).toHaveBeenCalledTimes(1);
+            expect(mockQueries.updateUserPassword.run).toHaveBeenCalledWith(mockTx, {
+                id: 3,
+                passwordHash: expect.any(String),
             });
-            expect(mockDb.passwordReset.update).toHaveBeenCalledWith({
-                where: {
-                    tokenHash: hashRefreshToken(validToken),
-                    userId: 3,
-                },
-                data: { usedAt: expect.any(Date) },
+            expect(mockQueries.markPasswordResetUsed.run).toHaveBeenCalledWith(mockTx, {
+                tokenHash: hashRefreshToken(validToken),
+                userId: 3,
             });
         });
     });

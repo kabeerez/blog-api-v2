@@ -3,7 +3,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import app from '../src/app.ts';
 import { createAuthHeader } from './helpers/auth.ts';
-import { mockDb } from './helpers/mocks.ts';
+import { mockDb, mockQueries } from './helpers/mocks.ts';
 
 describe('User API (/api/v1/user)', () => {
     describe('POST /api/v1/user/change-password', () => {
@@ -50,12 +50,12 @@ describe('User API (/api/v1/user)', () => {
                 success: false,
                 message: 'New and old password cannot be same',
             });
-            expect(mockDb.user.findUniqueOrThrow).not.toHaveBeenCalled();
+            expect(mockQueries.findUserById.run).not.toHaveBeenCalled();
         });
 
         it('returns 400 when oldPassword does not match stored hash', async () => {
             const storedHash = await hash('realpassword', 4);
-            mockDb.user.findUniqueOrThrow.mockResolvedValue({ passwordHash: storedHash });
+            mockQueries.findUserById.run.mockResolvedValue({ id: 1, passwordHash: storedHash });
 
             const res = await request(app)
                 .post('/api/v1/user/change-password')
@@ -70,13 +70,13 @@ describe('User API (/api/v1/user)', () => {
                 success: false,
                 message: 'Invalid Password. please enter correct one',
             });
-            expect(mockDb.user.update).not.toHaveBeenCalled();
+            expect(mockQueries.updateUserPassword.run).not.toHaveBeenCalled();
         });
 
         it('updates password hash and returns 200 with standard success envelope', async () => {
             const storedHash = await hash('oldpassword', 4);
-            mockDb.user.findUniqueOrThrow.mockResolvedValue({ passwordHash: storedHash });
-            mockDb.user.update.mockResolvedValue({ id: 1 });
+            mockQueries.findUserById.run.mockResolvedValue({ id: 1, passwordHash: storedHash });
+            mockQueries.updateUserPassword.run.mockResolvedValue({ id: 1 });
 
             const res = await request(app)
                 .post('/api/v1/user/change-password')
@@ -92,12 +92,12 @@ describe('User API (/api/v1/user)', () => {
                 message: 'Password updated',
                 data: null,
             });
-            expect(mockDb.user.update).toHaveBeenCalledWith({
-                where: { id: 1 },
-                data: { passwordHash: expect.any(String) },
+            expect(mockQueries.updateUserPassword.run).toHaveBeenCalledWith(mockDb, {
+                id: 1,
+                passwordHash: expect.any(String),
             });
-            const updateArg = mockDb.user.update.mock.calls[0]?.[0];
-            expect(updateArg.data.passwordHash).not.toBe('newpassword');
+            const updateArg = mockQueries.updateUserPassword.run.mock.calls[0]?.[1];
+            expect(updateArg.passwordHash).not.toBe('newpassword');
         });
     });
 });

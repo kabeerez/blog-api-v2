@@ -1,19 +1,21 @@
 import type { RequestHandler } from "express";
-import { Role } from "../generated/prisma/enums.ts"
+import type { Row as UserRow } from "../queries/users/find_by_id.sql";
 import AppError from "../utils/AppError.ts";
 
+export type Role = UserRow["role"];
+
 const authorizeRoles = (...allowedRoles: Role[]): RequestHandler => {
-    const roles = new Set(allowedRoles)
+    const roles = new Set(allowedRoles);
     return (_req, res, next) => {
-        const { userId, role } = res.locals
+        const { userId, role } = res.locals;
         if (!userId)
-            throw new AppError("Please login", 401)
+            throw new AppError("Please login", 401);
 
 
         if (!roles.has(role))
-            throw new AppError("Unauthorized", 401)
-        next()
-    }
-}
+            throw new AppError("Unauthorized", 401);
+        next();
+    };
+};
 
 export default authorizeRoles;
